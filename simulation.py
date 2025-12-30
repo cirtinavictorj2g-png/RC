@@ -1,15 +1,7 @@
-# SimulatedCarServer.zip contents
-# Folder structure:
-# SimulatedCarServer/
-# ├── server.py
-# └── requirements.txt
-
 # server.py
-from flask import send_from_directory
-import os
-from flask import Flask, request, jsonify
-from flask import render_template_string
+from flask import Flask, request, jsonify, render_template_string
 import random
+import os
 
 app = Flask(__name__)
 
@@ -31,7 +23,6 @@ def command():
         if key in car_state:
             car_state[key] = data[key]
     print("Command received:", data)
-    # Simulated feedback
     return jsonify({"status": "ok", "state": car_state})
 
 @app.route('/status', methods=['GET'])
@@ -46,22 +37,29 @@ def status():
 @app.route('/')
 def index():
     html = """
-    <h1>Car Status</h1>
-    <pre id="status">{{ state }}</pre>
-    <script>
-        async function update() {
-            const res = await fetch('/status');
-            const data = await res.json();
-            document.getElementById('status').textContent = JSON.stringify(data, null, 2);
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Car Status</title>
+    </head>
+    <body>
+      <h1>Car Status</h1>
+      <pre id="status"></pre>
+
+      <script>
+        async function updateStatus() {
+          const res = await fetch('/status');
+          const data = await res.json();
+          document.getElementById('status').textContent = JSON.stringify(data, null, 2);
         }
-        setInterval(update, 1000);  // Update every 1 second
-        update();
-    </script>
+        setInterval(updateStatus, 1000);
+        updateStatus();
+      </script>
+    </body>
+    </html>
     """
-    return render_template_string(html, state=car_state)
+    return render_template_string(html)
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000)
-
-# requirements.txt
-flask
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', port=port)
