@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Car Status</title>
+</head>
+<body>
+  <h1>Car Status</h1>
+  <pre id="status"></pre>
+
+  <script>
+    async function updateStatus() {
+      const res = await fetch('/status');
+      const data = await res.json();
+      document.getElementById('status').textContent = JSON.stringify(data, null, 2);
+    }
+
+    setInterval(updateStatus, 1000); // update every second
+    updateStatus();
+  </script>
+</body>
+</html>
